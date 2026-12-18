@@ -1,5 +1,7 @@
 # ShellAtlas 监控接入：实施与运行记录
 
+2026-12-18 更新：官方 `2.8.8 Beta3` 合并及回归验证见文末。
+
 2026-11-15 更新：已合并官方 `2.8.8 Beta1`，基线、冲突处理和验证结果见文末“官方版本合并”记录。
 
 更新时间：2026-11-11。**CFSM 已通过 Workers Builds 部署到 `p.ecume.de`；ShellAtlas 接入代码与本地实时链路已验收。真实 Service Token 联调及真实服务器安装仍待验收。**
@@ -172,3 +174,11 @@ App 口令是上游新增的独立可选功能，未配置时默认关闭。Shel
 - 与官方逐文件比较，后台前端、认证中间件、设置模块及普通后台处理器均保持官方文件；与合并前比较，集成模块、DO 授权实现、主题加载器、`public/`、`wrangler.toml` 和备用部署工作流保持不变。
 
 发布继续使用 `buall/CF-Server-Monitor` 的 `main` → Cloudflare Workers Builds → `cf-server-monitor`。沿用 `keep_vars = true`、原 D1/DO 绑定、域名和 Access 配置；GitHub Actions 仍仅手动触发。发布是否完成以该合并提交的 `Workers Builds: cf-server-monitor` 检查为准，构建/打包检查不代替线上 Access 凭据与真实服务器验收。
+
+## 官方版本合并（2026-12-18）
+
+从定制版 `33ebafb` 合并官方 `upstream/main` 的 `9e21fa8c9a804bb2332dcc8ef833cab4f23a2c6c`，主控升级至 **2.8.8 Beta3**。本次采用站内更新检查使用的官方 `main` 分支，包含 Beta2 至 Beta3 的 8 个提交，涉及 Passkey 后台登录、主题商店与配色、Server 酱通知及安装命令的 `-ping_source` 参数。官方 Agent 版本信息更新至 `1.1.5`，现有 Agent 继续使用已安装版本。
+
+唯一的文本合并冲突位于 `package.json`，已合并官方新增测试和 ShellAtlas、历史权限测试。锁文件包含新增 WebAuthn 依赖与既有 `jose`。逐文件核对确认集成模块、节点权限、历史查询、实时广播、主题加载器及部署配置与合并前一致，包括 `33ebafb` 对省略 `sub` 的 Access 服务身份 JWT 的兼容修复。
+
+本地使用 Node.js 22 验证 `npm ci`、`npm run test:all`（主测试 349/349、Agent 配置测试、历史查询 6/6）、前端生产构建及 Wrangler 部署 dry-run，全部通过。继续使用生产分支 `main` 的 Cloudflare Workers Builds 发布，沿用原 D1/DO 绑定与 Access 配置。
